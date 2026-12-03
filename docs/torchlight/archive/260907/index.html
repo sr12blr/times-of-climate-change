@@ -16,6 +16,11 @@
       gtag('js', new Date());
       gtag('config', 'G-HLBR3CY28D');
     </script>
+<script>
+// Climate Connections plays (?cc=1): no site menu. Runs in <head>, so it never flashes.
+if (new URLSearchParams(location.search).has('cc')) document.documentElement.classList.add('cc-play');
+</script>
+<style>.cc-play .burger-btn, .cc-play .burger-menu, .cc-play .burger-overlay { display: none !important; }</style>
 </head>
 <body>
     

@@ -514,6 +514,7 @@ def generate(full_rebuild=False):
             groups=groups,
             config_js_version=asset_version("leaderboard/config.js"),
             active_nav="",
+            hide_burger=True,
             root_path="/",
             css_path=f"/static/style.css?v={css_version}",
         )
@@ -529,6 +530,7 @@ def generate(full_rebuild=False):
             sample_order=CLIMATE_CONNECTIONS_SAMPLE_ORDER,
             puzzle_count=len(CLIMATE_CONNECTIONS_DATES),
             active_nav="",
+            hide_burger=True,
             root_path="/",
             css_path=f"/static/style.css?v={css_version}",
         )

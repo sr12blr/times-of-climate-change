@@ -2,6 +2,13 @@
 
 {% block title %}🔦 Torchlight | {{ puzzle.date_display }} — The Times of Climate Change{% endblock %}
 
+{% block head_extra %}{% if cc_eligible %}<script>
+// Climate Connections plays (?cc=1): no site menu. Runs in <head>, so it never flashes.
+if (new URLSearchParams(location.search).has('cc')) document.documentElement.classList.add('cc-play');
+</script>
+<style>.cc-play .burger-btn, .cc-play .burger-menu, .cc-play .burger-overlay { display: none !important; }</style>
+{% endif %}{% endblock %}
+
 {% block content %}
 <script>
 (function(){

@@ -16,9 +16,10 @@
       gtag('js', new Date());
       gtag('config', 'G-HLBR3CY28D');
     </script>
-</head>
+{% block head_extra %}{% endblock %}</head>
 <body{% if is_landing %} class="landing-body"{% endif %}>
     {% if not is_landing %}
+    {%- if not hide_burger %}
     <!-- Burger menu -->
     <nav class="burger-menu" id="burgerMenu">
         <button class="burger-close" id="burgerClose" aria-label="Close menu">&times;</button>
@@ -30,6 +31,7 @@
         <a href="{{ root_path }}about/"{% if active_nav == 'about' %} class="active"{% endif %}>About</a>
     </nav>
     <div class="burger-overlay" id="burgerOverlay"></div>
+    {%- endif %}
 
     <header class="site-masthead">
         <div class="container">
@@ -37,9 +39,11 @@
             <p class="masthead-subtitle">Connecting the dots between climate and life</p>
         </div>
     </header>
+    {%- if not hide_burger %}
     <button class="burger-btn" id="burgerBtn" aria-label="Open menu">
         <span></span><span></span><span></span>
     </button>
+    {%- endif %}
     {% endif %}
 
     <div class="container">
