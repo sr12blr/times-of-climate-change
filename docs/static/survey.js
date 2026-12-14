@@ -5,13 +5,13 @@
     1. Add this file to your site with a script tag:  src="survey.js"
     2. Right after the results and the flashcard appear, call:
          showClimateSurvey(flashcardElement, { puzzleId: 'puzzle-03' });
-       The card slides in directly below the element you pass in.
+       The card opens as a pop-up once the results are showing.
     3. Paste your Google Apps Script URL into CONFIG.endpoint (see apps-script.gs).
 
   Behaviour:
     - Shows once per browser, ever (even if dismissed or ignored).
     - Each tap is saved straight away, so partial answers still count.
-    - Scrolls only as far as needed to bring the card into view.
+    - Opens as a centred pop-up over the page; × (or Esc) dismisses it.
 */
 (function () {
   'use strict';
@@ -86,7 +86,11 @@
   function injectStyles() {
     if (document.getElementById('ccs-styles')) return;
     const css = `
-      .ccs-card{position:relative;box-sizing:border-box;max-width:420px;margin:16px auto 0;
+      .ccs-overlay{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;
+        padding:16px;box-sizing:border-box;background:rgba(20,28,22,.45);opacity:0;transition:opacity .3s ease}
+      .ccs-overlay.ccs-in{opacity:1}
+      .ccs-card{position:relative;box-sizing:border-box;width:100%;max-width:420px;margin:0;
+        box-shadow:0 12px 40px rgba(0,0,0,.25);
         padding:16px 44px 16px 16px;border-radius:14px;
         background:var(--ccs-bg,#f2f7f1);color:var(--ccs-text,#1d2b22);
         border:1px solid var(--ccs-border,rgba(0,0,0,.08));font:inherit;text-align:left;
@@ -110,7 +114,7 @@
       .ccs-skip{display:inline-block;margin-top:8px;padding:4px 0;border:0;background:none;color:inherit;
         opacity:.65;font:inherit;font-size:.85em;text-decoration:underline;cursor:pointer}
       .ccs-thanks{margin:0;font-weight:600;text-align:center}
-      @media (prefers-reduced-motion: reduce){.ccs-card{transition:none}}
+      @media (prefers-reduced-motion: reduce){.ccs-card,.ccs-overlay{transition:none}}
     `;
     const style = el('style');
     style.id = 'ccs-styles';
@@ -130,8 +134,12 @@
     const state = { responseId: makeId(), puzzle: opts.puzzleId || '' };
     let step = 'q1';
 
+    const overlay = el('div', 'ccs-overlay');
     const card = el('section', 'ccs-card');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
     card.setAttribute('aria-label', 'Quick feedback');
+    overlay.appendChild(card);
     const close = el('button', 'ccs-close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Dismiss');
@@ -144,10 +152,15 @@
       hide();
     });
 
+    function onKey(e) { if (e.key === 'Escape') close.click(); }
+    document.addEventListener('keydown', onKey);
+
     function hide() {
+      document.removeEventListener('keydown', onKey);
       card.classList.remove('ccs-in');
       card.classList.add('ccs-out');
-      setTimeout(function () { card.remove(); }, reducedMotion() ? 0 : 300);
+      overlay.classList.remove('ccs-in');
+      setTimeout(function () { overlay.remove(); }, reducedMotion() ? 0 : 300);
     }
 
     function save(fields) {
@@ -222,11 +235,11 @@
 
     const delay = opts.delayMs != null ? opts.delayMs : CONFIG.delayMs;
     setTimeout(function () {
-      anchor.insertAdjacentElement('afterend', card);
+      // Pop-up over the page (the anchor only marks that the results are showing)
+      document.body.appendChild(overlay);
       requestAnimationFrame(function () {
+        overlay.classList.add('ccs-in');
         card.classList.add('ccs-in');
-        // 'nearest' scrolls only if the card is off-screen, and only as far as needed
-        card.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
       });
     }, delay);
   }
