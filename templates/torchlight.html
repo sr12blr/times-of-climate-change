@@ -897,6 +897,10 @@ if (new URLSearchParams(location.search).has('cc')) document.documentElement.cla
     .game-title { font-size: 22px; }
   }
 </style>
+{%- if cc_eligible %}
+<!-- Climate Connections feedback card (shown after ?cc=1 games only) -->
+<script src="/static/survey.js?v={{ survey_js_version }}"></script>
+{%- endif %}
 
 <script>
 // Puzzle data loaded from JSON
@@ -1371,7 +1375,26 @@ function showEndScreen(won, isRestore) {
   {% if puzzle.fun_fact %}
   setTimeout(() => flipToFunFact(), 3000);
   {% endif %}
+  {%- if cc_eligible %}
+
+  // Climate Connections feedback card, below the results/fun-fact card.
+  // Wins and losses alike; not on restored or demo end screens.
+  if (IS_CC_PLAY && !isRestore && !isDemo) {
+    queueClimateSurvey({% if puzzle.fun_fact %}3000 + 600{% else %}0{% endif %});  // after the 0.6s flip
+  }
+  {%- endif %}
 }
+{%- if cc_eligible %}
+
+let climateSurveyQueued = false;
+function queueClimateSurvey(delayMs) {
+  if (climateSurveyQueued || typeof window.showClimateSurvey !== 'function') return;
+  climateSurveyQueued = true;
+  setTimeout(function () {
+    window.showClimateSurvey(document.querySelector('.solved-flipper'), { puzzleId: PUZZLE_DATA.date });
+  }, delayMs);
+}
+{%- endif %}
 
 function flipToFunFact() {
   const cardInner = document.getElementById('solvedFlipperInner');

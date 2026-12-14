@@ -456,6 +456,7 @@ def generate(full_rebuild=False):
                 puzzle_json=puzzle_json,
                 cc_eligible=puzzle["date"] in CLIMATE_CONNECTIONS_DATES,
                 daily_js_version=asset_version("leaderboard/daily.js"),
+                survey_js_version=asset_version("static/survey.js"),
                 active_nav="",
                 root_path="../../../",
                 css_path=f"../../../static/style.css?v={css_version}",
